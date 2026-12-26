@@ -154,13 +154,17 @@ h1{font-size:27px;margin:0}h1 i{display:inline;font-size:1em}
 .oc:nth-child(1) .os:last-child::after,.oc:nth-child(5) .os:last-child::after{bottom:50%;border-bottom-width:2px}
 .oc:nth-child(2) .os::before,.oc:nth-child(3) .os::before,.oc:nth-child(4) .os::before{left:-1.2em;top:50%;border-top-width:2px}
 .oc:nth-child(2) .os::after,.oc:nth-child(3) .os::after,.oc:nth-child(4) .os::after{right:-1.2em;top:50%;border-top-width:2px}
+.og{gap:1em .8em}.ogr{padding:.5em .55em .35em}
+.ogr table{table-layout:fixed}.ogr th,.ogr td{padding-left:0;padding-right:0;white-space:nowrap}.ogr th{font-size:.66em;letter-spacing:-.01em}
+.ogr td.n{white-space:normal;font-size:.92em;padding-right:.2em}
+.ogr col.c1{width:1.9em}.ogr col.c2{width:1.9em}.ogr col.c3{width:2.25em}.ogr col.c4{width:2.55em}.ogr col.c5{width:3.1em}.ogr col.c6{width:1.8em}
 #app{border-top:1px solid #4a639b;margin-top:12px}
 @media(max-width:820px){
  body{padding:5px}.frame{padding:8px 9px 18px;border-radius:14px}.screen{min-height:calc(100dvh - 28px)}
  header{gap:8px;padding-bottom:5px}.brand{font-size:0;gap:0}.brand b{font-size:14px;border:0;padding:0;gap:6px}.brand img{width:26px;height:26px}
  h1{font-size:17px}.right{position:static}.right img{width:46px;height:30px;margin:0}.bar{padding:4px 0}.bar p{font-size:min(2.5vw,13px);white-space:nowrap}
  #over{font-size:clamp(11px,min(2.95vw,1.6vh),16px);gap:.6em}.og{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
- .ogr{padding:.35em .45em .15em}.ogr .m{display:none}.ogr td{padding:.2em .12em;line-height:1.14}.ogr h2{margin:0}.ogr th{padding:.1em .12em}
+ .ogr{padding:.35em .45em .15em}.ogr .m{display:none}.ogr{padding-left:.4em;padding-right:.3em}.ogr col.c1{width:1.75em}.ogr col.c2{width:1.8em}.ogr col.c5{width:2.9em}.ogr col.c6{width:1.7em}.ogr td.n{font-size:.85em;letter-spacing:-.025em;padding-right:0}.ogr td{padding:.2em .12em;line-height:1.14}.ogr h2{margin:0}.ogr th{padding:.1em .12em}
  .ob{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.6em;max-height:none;align-content:space-evenly}
  .oc:nth-child(1){grid-area:1/1}.oc:nth-child(5){grid-area:1/2}.oc:nth-child(2){grid-area:2/1}.oc:nth-child(4){grid-area:2/2}.oc:nth-child(3){grid-area:3/1/4/3}
  .os{padding:1.45em 0 .1em}.os::before,.os::after{display:none}.or{min-height:1.95em;padding:.15em .5em}.och{display:none}
@@ -367,9 +371,9 @@ function groupHTML(x){
  <table><thead><tr><th></th><th class="n">Команда</th><th class="g">Ойын</th><th>Жеңіс</th><th>Партия</th><th>Көз</th><th class="x">±</th><th>Ұпай</th></tr></thead><tbody>${rows}</tbody></table>
  <div>${lot}</div><div class="matches">${x.ms.map(matchHTML).join('')}</div>${pen}</section>`}
 function overHTML(gs,M){
- const g=x=>`<section class="ogr"><h2>Группа<b>${G[x.g]}</b><small>${x.done?'Аяқталды':x.n+' / 6 ойын'}</small></h2><table><thead><tr><th></th><th class="n">Команда</th><th class="m">Жеңіс</th><th class="m">Партия</th><th>Көз</th><th>Ұпай</th></tr></thead><tbody>${x.order.map((i,p)=>{const t=x.st[i];
-  return `<tr class="${p<2&&x.n?'top':''} ${p<2&&x.sure[p]?'in':''}"><td><span class="pos">${p+1}</span></td><td class="n">${nm(i)}</td><td class="m">${t.w}</td><td class="m">${t.sw}:${t.sl}</td><td>${t.ew}:${t.el}</td><td class="p">${t.p}</td></tr>`}).join('')}</tbody></table></section>`;
- const nm=i=>esc(S.names[i]).replace(/ (\d+)/g,'\u00a0$1');
+ const g=x=>`<section class="ogr"><h2>Группа<b>${G[x.g]}</b><small>${x.done?'Аяқталды':x.n+' / 6 ойын'}</small></h2><table><colgroup><col class="c1"><col><col class="c2"><col class="c3 m"><col class="c4 m"><col class="c5"><col class="c6"></colgroup><thead><tr><th></th><th class="n">Команда</th><th>Ойын</th><th class="m">Жеңіс</th><th class="m">Партия</th><th>Көз</th><th>Ұпай</th></tr></thead><tbody>${x.order.map((i,p)=>{const t=x.st[i];
+  return `<tr class="${p<2&&x.n?'top':''} ${p<2&&x.sure[p]?'in':''}"><td><span class="pos">${p+1}</span></td><td class="n">${nm(i)}</td><td>${t.g}</td><td class="m">${t.w}</td><td class="m">${t.sw}:${t.sl}</td><td>${t.ew}:${t.el}</td><td class="p">${t.p}</td></tr>`}).join('')}</tbody></table></section>`;
+ const nm=i=>esc(S.names[i]).replace(/ (\d+)/g,'\u00a0$1').replace(/ – /g,'\u00a0– ');
  const o=(id,t,la,lb)=>{const m=M[id],r=m.r,row=(x,lab)=>`<div class="or ${x==null?'wait':r?(r.w===x?'win':'lose'):''}"><span>${x==null?lab:nm(x)}</span>${r?`<b>${r.w===x?2:r.s}</b>`:''}</div>`;
   return `<div class="os"><div class="om"><div class="ol">${t}</div>${row(m.a,la||m.la)}${row(m.b,lb||m.lb)}${id==='F'&&r?`<div class="och">Чемпион: ${esc(S.names[r.w])}</div>`:''}</div></div>`};
  const q=n=>o('Q'+n,`${n}. ${M['Q'+n].la} – ${M['Q'+n].lb}`),w=n=>n+'-ойын жеңімпазы';
