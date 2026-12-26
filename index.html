@@ -149,7 +149,7 @@ const PAIRS=[[0,3],[1,2],[0,2],[3,1],[0,1],[2,3]];
 const blank=()=>[['',''],['',''],['','']];
 const PW={"salt": "96f5af9b23173998b27912eac9433e99", "hash": "d6c89ad72f07be289baf51a7aec250bfd80dde90902cdfe44932620b6f7ca1d9"};
 const REPO='marketingglucose-max/belka-cup-2026',BRANCH='data',FILE='data.json';
-const RAW=`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${FILE}`,API=`https://api.github.com/repos/${REPO}/contents/${FILE}`;
+const LIVE='https://marketingglucose-max.github.io/belka-cup-2026/data.json',API=`https://api.github.com/repos/${REPO}/contents/${FILE}`;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // Кез келген сырттан келген деректі тазалап алу
 function clean(o){
@@ -169,7 +169,7 @@ const META=KEY+'-meta',TOK=KEY+'-token';
 const meta=()=>{try{return JSON.parse(ls.get(META))}catch(e){return null}};
 function save(){if(!admin)return;ls.set(KEY,JSON.stringify(S));const m=meta();ls.set(META,JSON.stringify({dirty:true,base:m?m.base:live?live.t:0}));queuePush()}
 async function pull(){
- try{const x=await fetch(RAW+'?t='+Date.now(),{cache:'no-store'});
+ try{const x=await fetch(LIVE+'?t='+Date.now(),{cache:'no-store'});
   if(!x.ok&&x.status!==404)throw 0;
   const o=x.ok?clean(await x.json()):clean(null);
   if(!live||o.t>=live.t)live=o;loadErr=false}
@@ -197,7 +197,7 @@ async function push(force){
   if(!p.ok)throw 'net';
   live=clean(JSON.parse(body));const changed=JSON.stringify(S)!==body;
   ls.set(KEY,JSON.stringify(S));ls.set(META,JSON.stringify({dirty:changed,base:live.t}));if(changed)again=true;
-  note='Жарияланды. Көрермендерге шықты.'}
+  note='Жарияланды. Көрермендерге шамамен 1 минутта жетеді.'}
  catch(e){again=false;note=e==='key'?'Жарияланбады: GitHub кілті жарамайды немесе рұқсаты жетпейді.':e==='stop'?'Жарияланбады: басқа құрылғыда жаңарақ нәтиже бар.':'Жарияланбады: интернетті тексеріп, қайта басыңыз.'}
  busy=false;sync();if(again){again=false;queuePush()}}
 function sync(){
@@ -208,7 +208,11 @@ async function enter(){
  admin=true;note='';const m=meta(),d=ls.get(KEY);let draft=null;try{draft=d&&JSON.parse(d)}catch(e){}
  // Метасыз ескі дерек те жоғалмайды
  if(draft&&(!m||m.dirty)){S=clean(draft);if(!m)ls.set(META,JSON.stringify({dirty:true,base:0}))}
- else{if(!live)await pull();S=clean(live);ls.set(KEY,JSON.stringify(S));ls.set(META,JSON.stringify({dirty:false,base:S.t}))}
+ else{
+  // Админ ең соңғы нұсқаны тікелей GitHub-тан алады, Pages сәл кешігуі мүмкін
+  try{const t=ls.get(TOK),g=await fetch(API+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:t?{Authorization:'Bearer '+t}:{}});if(!g.ok)throw 0;live=clean(JSON.parse(unb64((await g.json()).content)))}
+  catch(e){if(!live)await pull()}
+  S=clean(live);ls.set(KEY,JSON.stringify(S));ls.set(META,JSON.stringify({dirty:false,base:S.t}))}
  try{sessionStorage.setItem(KEY+'-admin','1')}catch(e){}
  sync();render()}
 function leave(){admin=false;editing=false;const b=document.getElementById('edit');b.setAttribute('aria-pressed',false);b.textContent='Атауларды өзгерту';
